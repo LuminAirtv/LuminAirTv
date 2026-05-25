@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lumin AirTV | Летающий 360° экран</title>
+  <meta name="description" content="Парящий гелиевый экран 2–20м для мероприятий в Израиле и мире. Интерактивный 3D-шар, AR-просмотр, безопасность. Запросите расчёт.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #05050A;
+      color: #fff;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Параллакс-слой */
+    .parallax-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 120%;
+      background: radial-gradient(circle at 20% 50%, #0a0a2a, #000000);
+      z-index: -2;
+      transform: translateZ(-10px) scale(1.5);
+    }
+
+    /* Градиенты */
+    .gradient-text {
+      background: linear-gradient(135deg, #00D2FF, #B245FF);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Кнопки */
+    .btn-primary {
+      background: linear-gradient(135deg, #00D2FF, #7B2F9D);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 25px rgba(0, 210, 255, 0.5);
+    }
+    .btn-outline {
+      border: 2px solid #00D2FF;
+      background: transparent;
+    }
+    .btn-outline:hover {
+      background: rgba(0, 210, 255, 0.1);
+      box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+    }
+
+    /* Карточки с анимацией появления */
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Спец-карточки */
+    .spec-card {
+      background: rgba(20, 20, 40, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 210, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+    .spec-card:hover {
+      border-color: rgba(0, 210, 255, 0.6);
+      background: rgba(30, 30, 60, 0.8);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 30px -15px rgba(0,210,255,0.2);
+    }
+
+    /* Плавающая кнопка WhatsApp */
+    .floating-wa {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      z-index: 100;
+      background: #25D366;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      transition: all 0.2s;
+    }
+    .floating-wa:hover {
+      transform: scale(1.08);
+      background: #20b859;
+    }
+
+    /* Чат-виджет */
+    .chat-widget {
+      position: fixed;
+      bottom: 100px;
+      right: 25px;
+      z-index: 99;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      width: 280px;
+      border: 1px solid #00D2FF;
+      transition: all 0.2s;
+    }
+    .chat-header {
+      background: #00D2FF20;
+      padding: 12px;
+      border-radius: 20px 20px 0 0;
+      cursor: pointer;
+    }
+    .chat-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s;
+    }
+    .chat-body.open {
+      max-height: 400px;
+    }
+    .faq-q {
+      background: #1E1E3A;
+      margin: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .faq-a {
+      font-size: 0.8rem;
+      padding: 5px 12px 12px 12px;
+      color: #aaa;
+      display: none;
+    }
+    .faq-a.show {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .hero-title { font-size: 2.5rem; }
+      .chat-widget { width: 260px; right: 15px; bottom: 85px; }
+      .floating-wa { right: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="parallax-bg"></div>
+
+<!-- Плавающая кнопка WhatsApp -->
+<a href="https://wa.me/972536120784?text=Здравствуйте!%20Интересуюсь%20арендой%20AirTV" class="floating-wa" target="_blank">
+  <i class="fab fa-whatsapp text-3xl"></i>
+</a>
+
+<!-- ЧАТ-ВИДЖЕТ FAQ (иврит + англ + рус) -->
+<div class="chat-widget" id="chatWidget">
+  <div class="chat-header" id="chatHeader">
+    <i class="fas fa-comment-dots text-cyan-400 mr-2"></i> Need help? / עזרה?
+    <i class="fas fa-chevron-down float-right mt-1"></i>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div class="p-2 text-xs text-gray-400 border-b border-gray-700">Выберите вопрос / בחר שאלה:</div>
+    <div class="faq-q" data-answer="Цена зависит от диаметра (2–20м) и дней аренды. Отправьте запрос — мы подготовим КП.">
+      💰 Сколько стоит аренда? / כמה עולה השכרה?
+    </div>
+    <div class="faq-a"></div>
+    <div class="faq-q" data-answer="Гелий 4.6 — нетоксичный, негорючий, сертификат CAA. Можно использовать в помещении и на улице.">
+      🔥 Безопасен ли гелий? / האם ההליום בטוח?
+    </div>
+    <div class="faq-a"></div>
+    <div class="faq-q" data-answer="Сборка — до 60 минут. Работаем по всему Израилю и за рубежом.">
+      ⏱ Время монтажа? / זמן התקנה?
+    </div>
+    <div class="faq-a"></div>
+    <div class="faq-q" data-answer="Да, брендинг на шаре + проецируемый контент. Любая форма по запросу.">
+      🎨 Можно нанести логотип? / אפשר לשים לוגו?
+    </div>
+    <div class="faq-a"></div>
+    <a href="https://wa.me/972536120784" class="block bg-green-600 text-center m-2 p-2 rounded-lg text-sm">📲 Спросить в WhatsApp / לשאול בוואטסאפ</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="min-h-screen flex items-center relative overflow-hidden pt-20">
+  <div class="max-w-7xl mx-auto px-6 text-center z-10">
+    <h1 class="hero-title text-6xl md:text-8xl font-extrabold mb-4">
+      <span class="gradient-text">LUMIN AIRTV</span>
+    </h1>
+    <p class="text-2xl md:text-4xl text-cyan-300 mb-6">Кинотеатр, который парит</p>
+    <p class="max-w-2xl mx-auto text-gray-300 text-base md:text-lg mb-10">
+      Гелиевый сферический экран 2–20м. 160° обзора. Безопасно. Мобильно.<br>
+      Для концертов, свадеб, брендинга, моллов.
+    </p>
+    
+    <div class="flex flex-col sm:flex-row gap-5 justify-center mb-16">
+      <a href="https://wa.me/972536120784?text=Запрос%20расчёта%20AirTV" class="btn-primary px-8 py-4 rounded-full text-lg font-semibold inline-flex items-center gap-3">
+        <i class="fab fa-whatsapp text-2xl"></i> Запросить расчёт
+      </a>
+      <button onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})" class="btn-outline px-8 py-4 rounded-full text-lg font-semibold">
+        <i class="fas fa-calendar-alt mr-2"></i> Забронировать
+      </button>
+    </div>
+
+    <!-- МЕСТО ПОД 3D-ШАР (Spline / Three.js) -->
+    <div id="sphere3d-container" class="max-w-[320px] md:max-w-[400px] mx-auto h-80 md:h-96 relative">
+      <!-- Заглушка: крутящийся CSS-шар с градиентом — ПОТОМ ЗАМЕНИШЬ НА 3D -->
+      <div class="w-full h-full rounded-full bg-gradient-to-br from-cyan-500/20 via-purple-600/30 to-pink-500/20 flex items-center justify-center border-2 border-cyan-400/50 shadow-2xl shadow-cyan-500/30 backdrop-blur-sm">
+        <div class="text-center">
+          <i class="fas fa-video text-5xl text-cyan-300 mb-2"></i>
+          <p class="text-sm text-cyan-200">✨ 3D-шар появится здесь ✨</p>
+          <p class="text-xs text-gray-400 mt-2">(Spline / Three.js)</p>
+        </div>
+      </div>
+      <!-- Эффект отражения -->
+      <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 w-3/4 h-6 bg-cyan-500/20 blur-xl rounded-full"></div>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-6 md:gap-12 mt-16 text-sm md:text-base text-gray-300">
+      <div><i class="fas fa-clock text-cyan-400 mr-2"></i> Сборка ≤ 60 мин</div>
+      <div><i class="fas fa-shield-alt text-cyan-400 mr-2"></i> Гелий 4.6 (негорючий)</div>
+      <div><i class="fas fa-expand text-cyan-400 mr-2"></i> Диаметр до 20 м</div>
+      <div><i class="fas fa-eye text-cyan-400 mr-2"></i> 160° обзор</div>
+    </div>
+  </div>
+</section>
+
+<!-- ПРЕИМУЩЕСТВА с анимацией -->
+<section class="py-20 px-6 max-w-7xl mx-auto">
+  <h2 class="text-3xl md:text-5xl font-bold text-center mb-16">Почему <span class="gradient-text">Lumin AirTV</span>?</h2>
+  <div class="grid md:grid-cols-3 gap-8">
+    <div class="spec-card p-8 rounded-2xl text-center animate-on-scroll">
+      <i class="fas fa-wind text-5xl text-cyan-400 mb-4"></i>
+      <h3 class="text-2xl font-bold mb-3">Абсолютно безопасно</h3>
+      <p class="text-gray-300">Гелий 4.6 — нетоксичный, негорючий, сертифицирован CAA Израиля.</p>
+    </div>
+    <div class="spec-card p-8 rounded-2xl text-center animate-on-scroll">
+      <i class="fas fa-mobile-alt text-5xl text-cyan-400 mb-4"></i>
+      <h3 class="text-2xl font-bold mb-3">Мобильность</h3>
+      <p class="text-gray-300">Не нужны леса. За час — готов. Перемещаем без остановки показа.</p>
+    </div>
+    <div class="spec-card p-8 rounded-2xl text-center animate-on-scroll">
+      <i class="fas fa-chart-line text-5xl text-cyan-400 mb-4"></i>
+      <h3 class="text-2xl font-bold mb-3">200% внимания</h3>
+      <p class="text-gray-300">Высота до 40м + брендинг + уникальный формат.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ТЕХНИЧЕСКИЕ ХАРАКТЕРИСТИКИ -->
+<section class="py-20 px-6 bg-black/40">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-3xl md:text-5xl font-bold text-center mb-16">Технологии <span class="gradient-text">будущего</span></h2>
+    <div class="grid md:grid-cols-2 gap-10">
+      <ul class="space-y-4">
+        <li class="flex gap-3"><i class="fas fa-expand-alt text-cyan-400 text-xl"></i> <span><strong>Диаметр:</strong> 2м, 3м, 5м, 8м, 12м, 20м</span></li>
+        <li class="flex gap-3"><i class="fas fa-tv text-cyan-400 text-xl"></i> <span><strong>Разрешение:</strong> 1024×1280</span></li>
+        <li class="flex gap-3"><i class="fas fa-sun text-cyan-400 text-xl"></i> <span><strong>Яркость:</strong> Для улицы и ночи</span></li>
+      </ul>
+      <ul class="space-y-4">
+        <li class="flex gap-3"><i class="fas fa-plug text-cyan-400 text-xl"></i> <span><strong>Управление:</strong> Wireless HDMI до 30м, live-камера</span></li>
+        <li class="flex gap-3"><i class="fas fa-cloud-rain text-cyan-400 text-xl"></i> <span><strong>Погода:</strong> Внутри и снаружи</span></li>
+        <li class="flex gap-3"><i class="fas fa-palette text-cyan-400 text-xl"></i> <span><strong>Брендинг:</strong> Любая форма, ваш логотип</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ПРИМЕНЕНИЕ -->
+<section class="py-20 px-6 max-w-7xl mx-auto">
+  <h2 class="text-3xl md:text-5xl font-bold text-center mb-6">Для кого <span class="gradient-text">это работает</span></h2>
+  <div class="flex flex-wrap justify-center gap-4">
+    <span class="bg-white/5 px-5 py-2 rounded-full">🎤 Концерты</span>
+    <span class="bg-white/5 px-5 py-2 rounded-full">🏟️ Стадионы</span>
+    <span class="bg-white/5 px-5 py-2 rounded-full">🛍️ Торговые центры</span>
+    <span class="bg-white/5 px-5 py-2 rounded-full">🏨 Отели</span>
+    <span class="bg-white/5 px-5 py-2 rounded-full">💍 Свадьбы</span>
+    <span class="bg-white/5 px-5 py-2 rounded-full">🎬 Премьеры</span>
+    <span class="bg-white/5 px-5 py-2 rounded-full">🏎️ Гонки</span>
+    <span class="bg-white/5 px-5 py-2 rounded-full">🏢 Корпоративы</span>
+  </div>
+</section>
+
+<!-- ФОРМА ЗАЯВКИ -->
+<section id="contact" class="py-20 px-6 bg-gradient-to-r from-cyan-900/20 to-purple-900/20">
+  <div class="max-w-3xl mx-auto text-center">
+    <h2 class="text-3xl md:text-5xl font-bold mb-4">Запросить <span class="gradient-text">расчёт</span></h2>
+    <p class="text-gray-300 mb-10">Ответим в течение 2 часов. Работаем по всему миру.</p>
+    <form action="https://formspree.io/f/ваш_ид" method="POST" class="space-y-5 text-left">
+      <div class="grid md:grid-cols-2 gap-5">
+        <input type="text" name="name" placeholder="Ваше имя" required class="w-full p-4 rounded-xl bg-black/50 border border-gray-600 focus:border-cyan-400 outline-none">
+        <input type="text" name="company" placeholder="Компания" class="w-full p-4 rounded-xl bg-black/50 border border-gray-600 focus:border-cyan-400 outline-none">
+      </div>
+      <div class="grid md:grid-cols-2 gap-5">
+        <input type="email" name="email" placeholder="Email" required class="w-full p-4 rounded-xl bg-black/50 border border-gray-600 focus:border-cyan-400 outline-none">
+        <input type="tel" name="phone" placeholder="WhatsApp / Телефон" required class="w-full p-4 rounded-xl bg-black/50 border border-gray-600 focus:border-cyan-400 outline-none">
+      </div>
+      <div class="grid md:grid-cols-2 gap-5">
+        <input type="date" name="event_date" class="w-full p-4 rounded-xl bg-black/50 border border-gray-600">
+        <select name="diameter" class="w-full p-4 rounded-xl bg-black/50 border border-gray-600">
+          <option>Диаметр шара</option>
+          <option>2м</option><option>3м</option><option>5м</option><option>8м</option><option>12м</option><option>20м</option>
+        </select>
+      </div>
+      <textarea name="message" rows="3" placeholder="Пожелания (брендинг, доставка...)" class="w-full p-4 rounded-xl bg-black/50 border border-gray-600"></textarea>
+      <button type="submit" class="w-full btn-primary py-4 rounded-xl text-xl font-bold">Отправить заявку</button>
+    </form>
+  </div>
+</section>
+
+<footer class="py-12 px-6 border-t border-gray-800 text-center text-gray-400">
+  <div class="flex flex-wrap justify-center gap-6 mb-6">
+    <a href="https://wa.me/972536120784" class="hover:text-cyan-400"><i class="fab fa-whatsapp mr-2"></i> +972 536 120 784</a>
+    <a href="mailto:lumin.service.ld@gmail.com" class="hover:text-cyan-400"><i class="far fa-envelope mr-2"></i> lumin.service.ld@gmail.com</a>
+    <a href="https://www.youtube.com/c/LuminServiceAirTV" target="_blank" class="hover:text-cyan-400"><i class="fab fa-youtube mr-2"></i> YouTube</a>
+  </div>
+  <p class="text-sm">© 2026 Lumin AirTV Co. | Иерусалим, Израиль | Helium 4.6 — сертифицировано CAA</p>
+  <p class="text-xs mt-4 opacity-50">Сайт сделан с ❤️ и нейросетями на M2</p>
+</footer>
+
+<script>
+  // АНИМАЦИЯ ПРИ СКРОЛЛЕ
+  const animatedElements = document.querySelectorAll('.animate-on-scroll');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.2 });
+  animatedElements.forEach(el => observer.observe(el));
+
+  // ЧАТ FAQ
+  const chatHeader = document.getElementById('chatHeader');
+  const chatBody = document.getElementById('chatBody');
+  chatHeader.addEventListener('click', () => {
+    chatBody.classList.toggle('open');
+  });
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', (e) => {
+      const answerDiv = q.nextElementSibling;
+      const answerText = q.getAttribute('data-answer');
+      answerDiv.innerHTML = answerText;
+      answerDiv.classList.toggle('show');
+      e.stopPropagation();
+    });
+  });
+
+  // Замени action формы
+  // document.querySelector('form').action = 'https://formspree.io/f/твой_ид';
+  console.log('%c🚀 LUMIN AIRTV — База готова! Добавляй 3D-шар.', 'color: #0ff; font-size: 16px');
+</script>
+</body>
+</html>
